@@ -1,0 +1,31 @@
+stages:
+  - lint
+  - test
+  - build
+
+lint_job:
+  stage: lint
+  image: node:20-alpine
+  script:
+    - npm ci
+    - npm run lint
+
+test_job:
+  stage: test
+  image: node:20-alpine
+  variables:
+    JWT_SECRET: "ci-test-secret"
+    JWT_EXPIRES_IN: "1h"
+  script:
+    - npm ci
+    - npm test
+
+build_docker_job:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  script:
+    - docker build -t team-task-api:$CI_COMMIT_SHORT_SHA .
